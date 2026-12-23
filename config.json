@@ -1,0 +1,18 @@
+{
+  "grace_ms": 2000,
+  "skip_visible_windows": true,
+  "skip_dialogs": true,
+  "targets": [
+    "LenovoAppStore",
+    "LenovoTray",
+    "LenovoInternetSoftwareFramework",
+    "GameViewer",
+    "Nahimic3",
+    "nahimicNotifSys",
+    "SOGOUSmartAssistant",
+    "fastpdf",
+    "哔哩哔哩"
+  ],
+  "extra_targets": [],
+  "never_kill": []
+}
