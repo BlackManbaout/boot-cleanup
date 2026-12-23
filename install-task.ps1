@@ -1,4 +1,4 @@
-<#
+﻿<#
   install-task.ps1 — 注册「登录后自动清理」计划任务
   用法（管理员）：
     powershell -ExecutionPolicy Bypass -File install-task.ps1
