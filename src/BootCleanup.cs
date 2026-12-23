@@ -260,6 +260,16 @@ namespace BootCleanup
                     try { tk.WaitForExit(3000); } catch { }
                 }
                 killed = killList.Count(c => !IsAlive(c.Process));
+
+                // 强杀没成功的，再直接 Kill 一次并记录真实原因：多数是厂商自我保护，只能靠禁自启动解决。
+                foreach (var c in killList.Where(c => IsAlive(c.Process)))
+                {
+                    string reason = "";
+                    try { c.Process.Kill(); }
+                    catch (Exception ex) { reason = ex.Message; }
+                    if (IsAlive(c.Process))
+                        Log("Cannot kill " + c.Name + "#" + c.Id + " -> " + (reason.Length > 0 ? reason : "仍未退出") + "（受保护的话需禁自启或软件内关闭）", true);
+                }
             }
             else if (alive.Count > 0 && _noKill)
             {
@@ -348,7 +358,25 @@ namespace BootCleanup
 
         private static bool IsAlive(Process p)
         {
-            try { return !p.HasExited; } catch { return false; }
+            // 受保护进程（带自我保护的厂商托盘/安全软件）访问 HasExited 会抛异常，
+            // 这时不能当成「已退出」，否则会谎报关闭成功。
+            try { if (!p.HasExited) return true; }
+            catch { }
+            return PidExists(p.Id);
+        }
+
+        // 用一次全量快照按 PID 复核存活，绕开受保护进程拒绝访问的问题。
+        private static bool PidExists(int pid)
+        {
+            try
+            {
+                foreach (var q in Process.GetProcesses())
+                {
+                    if (q.Id == pid) return true;
+                }
+            }
+            catch { }
+            return false;
         }
 
         // 有可见且有标题的顶层窗口 = 用户大概率正在用，不动。
